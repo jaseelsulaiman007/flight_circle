@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flight Circle — Your Aviation Adventure</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --fc-blue-dark: #0066E6;
+      --fc-blue: #0077FF;
+      --fc-blue-mid: #2DA1FF;
+      --fc-blue-light: #7AD0FF;
+      --fc-yellow: #FFC800;
+      --fc-yellow-bright: #FFD426;
+      --fc-navy: #0C2A4A;
+      --fc-slate: #5A7696;
+      --fc-card-shadow: 0 12px 30px rgba(0, 56, 130, 0.13);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Nunito', sans-serif;
+      color: var(--fc-navy);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255,255,255,0.65) 0%, transparent 40%),
+        radial-gradient(circle at 85% 75%, rgba(122,208,255,0.45) 0%, transparent 45%),
+        linear-gradient(135deg, #d8eeff 0%, #eef7ff 50%, #cde7ff 100%);
+      min-height: 100vh;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Mobile App Shell */
+    .app-shell {
+      background: linear-gradient(180deg, #0077FF 0%, #249BFF 26%, #5BB8FF 52%, #A6DCFF 80%, #DFF1FF 100%);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        min-height: min(92vh, 910px);
+        max-height: 92vh;
+        border-radius: 40px;
+        box-shadow:
+          0 28px 70px rgba(0, 56, 130, 0.25),
+          0 0 0 8px rgba(255, 255, 255, 0.55);
+      }
+    }
+
+    /* Hide scrollbar cleanly inside app shell */
+    .app-shell::-webkit-scrollbar {
+      width: 0px;
+      height: 0px;
+    }
+
+    .fc-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-radius: 24px;
+      box-shadow: var(--fc-card-shadow);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    .fc-card-interactive:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(0, 56, 130, 0.16);
+    }
+
+    .fc-card-interactive:active {
+      transform: scale(0.97);
+    }
+
+    .fc-btn-press {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+    }
+
+    .fc-btn-press:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .fc-btn-press:active {
+      transform: scale(0.94);
+    }
+
+    /* Mascot Floating Animation */
+    @keyframes floatMascot {
+      0%, 100% {
+        transform: translateY(0px) rotate(-1deg);
+      }
+      50% {
+        transform: translateY(-8px) rotate(1.5deg);
+      }
+    }
+
+    .mascot-float {
+      animation: floatMascot 3.4s ease-in-out infinite;
+    }
+
+    /* Sparkle wiggle */
+    @keyframes sparkPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(1.12); }
+    }
+
+    .spark-pulse {
+      transform-origin: center;
+      animation: sparkPulse 2s ease-in-out infinite;
+    }
+
+    /* Cloud drift */
+    @keyframes cloudDrift {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(8px); }
+    }
+
+    .cloud-drift {
+      animation: cloudDrift 9s ease-in-out infinite;
+    }
+
+    /* Live indicator pulse */
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .live-dot {
+      animation: livePulse 1.8s infinite;
+    }
+
+    /* Plane gently cruising on flight arc */
+    @keyframes arcGlide {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      50% { transform: translate(4px, -2px) rotate(-2deg); }
+    }
+
+    .arc-plane {
+      animation: arcGlide 3s ease-in-out infinite;
+    }
+
+    /* Tab fade-in */
+    @keyframes tabEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tab-enter {
+      animation: tabEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Modal slide up */
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(48px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-slide {
+      animation: modalSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* XP Progress Bar fill */
+    .xp-bar-fill {
+      transition: width 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Confetti celebration particles */
+    @keyframes confettiPop {
+      0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(0.4) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiPop 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Floating Bottom Nav */
+    .bottom-nav-wrap {
+      position: sticky;
+      bottom: 12px;
+      z-index: 40;
+      padding: 0 14px;
+      margin-top: auto;
+    }
+
+    .bottom-nav {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-radius: 30px;
+      box-shadow: 0 10px 30px rgba(0, 56, 130, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .nav-indicator {
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Gamification card tints matching reference */
+    .tint-streak {
+      background: linear-gradient(160deg, #FFFFFF 15%, #FFF1CC 100%);
+      border-color: #FFE6A3;
+    }
+
+    .tint-xp {
+      background: linear-gradient(160deg, #FFFFFF 15%, #DCEFFF 100%);
+      border-color: #C4E2FF;
+    }
+
+    .tint-level {
+      background: linear-gradient(160deg, #FFFFFF 15%, #ECE2FF 100%);
+      border-color: #DCCBFF;
+    }
+
+    /* Toast */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, -14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .toast-anim {
+      animation: toastIn 0.25s ease forwards;
+    }
+  </style>
+</head>
+<body class="sm:flex sm:items-center sm:justify-center sm:py-5">
+
+  <!-- App Viewport Frame (max-w-[440px] on desktop, full width on mobile) -->
+  <div id="appShell" class="app-shell w-full sm:max-w-[440px] mx-auto flex flex-col relative">
+
+    <!-- Ambient Decorative Background Layer (Clouds + Control Tower) -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-[340px] overflow-hidden z-0">
+      <!-- Top Left Soft Cloud -->
+      <svg class="cloud-drift absolute -left-8 top-16 w-36 opacity-25" viewBox="0 0 180 80" fill="white">
+        <path d="M25 65h125c16 0 28-10 28-23s-12-23-28-23c-3 0-6 .4-9 1.2C136 8 122 0 105 0 85 0 69 12 65 29c-3-.7-6-1-10-1-17 0-30 10-30 22 0 5 2 10 5 15z"/>
+      </svg>
+      <!-- Top Right Soft Cloud -->
+      <svg class="cloud-drift absolute -right-10 top-28 w-44 opacity-25" style="animation-delay: -3s;" viewBox="0 0 180 80" fill="white">
+        <path d="M25 65h125c16 0 28-10 28-23s-12-23-28-23c-3 0-6 .4-9 1.2C136 8 122 0 105 0 85 0 69 12 65 29c-3-.7-6-1-10-1-17 0-30 10-30 22 0 5 2 10 5 15z"/>
+      </svg>
+      <!-- Faint Airport Control Tower & Terminal Silhouette -->
+      <svg class="absolute right-0 top-[148px] w-48 opacity-[0.22]" viewBox="0 0 220 140" fill="none">
+        <!-- Terminal roof -->
+        <path d="M20 135 Q110 85 215 110 L215 138 L20 138 Z" fill="#FFFFFF"/>
+        <path d="M35 135 Q112 96 205 116 L205 135 Z" fill="#0066E6" fill-opacity="0.35"/>
+        <!-- Tower shaft -->
+        <rect x="148" y="48" width="16" height="65" rx="3" fill="#FFFFFF"/>
+        <!-- Tower cab -->
+        <path d="M134 32 L178 32 L171 50 L141 50 Z" fill="#FFFFFF"/>
+        <rect x="140" y="36" width="32" height="9" rx="2" fill="#0066E6" fill-opacity="0.35"/>
+        <!-- Tower roof & antenna -->
+        <path d="M130 32 Q156 18 182 32 Z" fill="#FFFFFF"/>
+        <rect x="155" y="10" width="2.5" height="14" rx="1" fill="#FFFFFF"/>
+        <circle cx="156.2" cy="10" r="2.5" fill="#FFD426"/>
+      </svg>
+      <!-- Fluffy Cloud Band behind Track Card -->
+      <svg class="absolute left-0 right-0 top-[210px] w-full opacity-35" viewBox="0 0 440 120" fill="white" preserveAspectRatio="none">
+        <path d="M0 95 Q35 60 75 75 Q115 35 165 65 Q215 40 270 68 Q330 35 385 65 Q415 50 440 70 L440 120 L0 120 Z"/>
+      </svg>
+    </div>
+
+    <!-- Subtle Bottom City Skyline Silhouette -->
+    <div class="pointer-events-none fixed sm:absolute inset-x-0 bottom-0 h-28 overflow-hidden z-0">
+      <svg class="w-full h-full opacity-35" viewBox="0 0 440 120" preserveAspectRatio="none" fill="#4BA3F5">
+        <path d="M0 120 L0 78 L18 78 L18 60 L34 60 L34 78 L46 78 L46 42 L68 42 L68 78 L80 78 L80 54 L96 54 L96 34 L112 34 L112 78 L130 78 L130 58 L150 58 L150 82 L166 82 L166 48 L188 48 L188 72 L204 72 L204 28 L220 28 L220 72 L240 72 L240 52 L262 52 L262 78 L280 78 L280 40 L300 40 L300 66 L318 66 L318 46 L338 46 L338 78 L356 78 L356 36 L378 36 L378 72 L396 72 L396 54 L416 54 L416 78 L440 78 L440 120 Z"/>
+      </svg>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[100] bg-[#0C2A4A] text-white px-4 py-2.5 rounded-full shadow-xl text-sm font-bold flex items-center gap-2 toast-anim whitespace-nowrap">
+      <span id="toastIcon">✨</span>
+      <span id="toastMsg">Notification</span>
+    </div>
+
+    <!-- Header -->
+    <header class="relative z-20 flex items-center justify-between px-4 pt-5 pb-2">
+      <!-- Flight Circle Logo + Wordmark -->
+      <button onclick="switchTab('home')" class="flex items-center gap-2.5 fc-btn-press text-left">
+        <div class="w-11 h-11 rounded-full bg-white/15 border border-white/40 flex items-center justify-center shadow-sm backdrop-blur-sm">
+          <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none">
+            <!-- Blue circular ring -->
+            <path d="M49 18 A22 22 0 1 0 53 38" stroke="#A6DCFF" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Golden swoosh trail -->
+            <path d="M12 42 Q26 48 36 33" stroke="#FFD426" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M10 41 L16 37 L15 44 Z" fill="#FFD426"/>
+            <!-- Crisp white airplane -->
+            <path d="M49 15 L23 30 L32 34 L34 44 L40 36 L47 39 Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div class="font-display leading-[0.95] tracking-tight">
+          <div class="text-white text-[21px] font-bold drop-shadow-sm">Flight</div>
+          <div class="text-[#FFD426] text-[21px] font-bold drop-shadow-sm">Circle</div>
+        </div>
+      </button>
+
+      <!-- Right Controls: Notifications + Profile Avatar -->
+      <div class="flex items-center gap-2.5 relative">
+        <button id="notifBtn" onclick="toggleNotifPopover()" aria-label="Notifications" class="relative w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 border border-white/35 flex items-center justify-center text-white fc-btn-press backdrop-blur-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="notifDot" class="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-[#FF4D4F] ring-2 ring-[#0077FF]"></span>
+        </button>
+
+        <button onclick="switchTab('profile')" aria-label="User Profile" class="w-11 h-11 rounded-full bg-white/20 hover:bg-white/30 border-2 border-white/80 flex items-center justify-center text-white font-display font-bold text-lg shadow-sm fc-btn-press backdrop-blur-sm">
+          J
+        </button>
+
+        <!-- Notifications Popover -->
+        <div id="notifPopover" class="hidden absolute right-0 top-14 w-[290px] fc-card p-3.5 z-50 text-left">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-display font-bold text-[#0C2A4A] text-[15px]">Notifications</h3>
+            <button onclick="markAllNotifsRead()" class="text-xs font-bold text-[#0077FF] hover:underline">Mark read</button>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-2xl bg-[#EEF6FF] border border-[#D4E9FF] flex gap-2.5">
+              <span class="text-base">🟢</span>
+              <div>
+                <p class="font-bold text-[#0C2A4A]">DEL → BOM is On Time</p>
+                <p class="text-[#5A7696] mt-0.5">Boarding begins in 1h 10m at Gate A4.</p>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-[#FFF8E1] border border-[#FFE6A3] flex gap-2.5">
+              <span class="text-base">🔥</span>
+              <div>
+                <p class="font-bold text-[#0C2A4A]">7-Day Streak Active!</p>
+                <p class="text-[#5A7696] mt-0.5">Complete 1 mission today to keep it alive.</p>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-[#F4F0FF] border border-[#E2D6FF] flex gap-2.5">
+              <span class="text-base">🏆</span>
+              <div>
+                <p class="font-bold text-[#0C2A4A]">Almost Level 3!</p>
+                <p class="text-[#5A7696] mt-0.5">Earn <span id="notifXpNeed" class="font-bold">50</span> more XP to level up.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="relative z-10 flex-1 px-4 pb-6">
+
+      <!-- ==================== TAB 1: HOME ==================== -->
+      <section id="tab-home" class="tab-enter">
+
+        <!-- B. Welcome Hero Section -->
+        <div class="relative flex items-end justify-between pt-1 pb-2 min-h-[152px]">
+          <!-- Friendly Cartoon Airplane Mascot (Inline Original SVG) -->
+          <div class="w-[52%] -ml-2 -mb-5 relative z-20 mascot-float select-none">
+            <svg viewBox="0 0 230 190" class="w-full h-auto drop-shadow-[0_14px_18px_rgba(0,48,112,0.28)]" fill="none">
+              <defs>
+                <linearGradient id="planeBody" x1="40" y1="50" x2="170" y2="150" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="68%" stop-color="#EEF5FF"/>
+                  <stop offset="100%" stop-color="#C9E0FF"/>
+                </linearGradient>
+                <linearGradient id="wingBlue" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#48B2FF"/>
+                  <stop offset="100%" stop-color="#0B63D6"/>
+                </linearGradient>
+                <linearGradient id="capNavy" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#22456E"/>
+                  <stop offset="100%" stop-color="#0C213B"/>
+                </linearGradient>
+                <linearGradient id="goldEmblem" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FFE45E"/>
+                  <stop offset="100%" stop-color="#F5A600"/>
+                </linearGradient>
+                <linearGradient id="goggleGlass" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#80D4FF"/>
+                  <stop offset="100%" stop-color="#0C4A9E"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Exclamation Spark Lines -->
+              <g class="spark-pulse">
+                <rect x="24" y="42" width="18" height="6" rx="3" transform="rotate(-48 24 42)" fill="#FFD426"/>
+                <rect x="16" y="61" width="16" height="5.5" rx="2.75" transform="rotate(-12 16 61)" fill="#FFD426"/>
+                <rect x="44" y="29" width="14" height="5.5" rx="2.75" transform="rotate(-76 44 29)" fill="#FFD426"/>
+              </g>
+
+              <!-- Left Wing + Jet Engine -->
+              <path d="M58 108 L10 86 Q6 83 12 95 L56 128 Z" fill="url(#wingBlue)"/>
+              <ellipse cx="42" cy="126" rx="20" ry="20" fill="#D5E6FF" stroke="#0C2A4A" stroke-width="1.5"/>
+              <ellipse cx="42" cy="126" rx="14" ry="14" fill="#183A63"/>
+              <ellipse cx="42" cy="126" rx="8" ry="8" fill="#0B1F38"/>
+              <circle cx="42" cy="126" r="3" fill="#8CCBFF"/>
+
+              <!-- Right Wing (tilted cheerfully) -->
+              <path d="M148 122 L205 154 Q210 158 198 160 L132 146 Z" fill="url(#wingBlue)"/>
+              <circle cx="176" cy="144" r="7" fill="#FFFFFF" fill-opacity="0.28"/>
+
+              <!-- Cute Round Airplane Fuselage / Head -->
+              <ellipse cx="110" cy="112" rx="54" ry="50" fill="url(#planeBody)" stroke="#D9E9FF" stroke-width="2"/>
+              <!-- Soft cheek blush -->
+              <ellipse cx="77" cy="120" rx="8" ry="5" fill="#FF9EB5" fill-opacity="0.4"/>
+              <ellipse cx="138" cy="116" rx="8" ry="5" fill="#FF9EB5" fill-opacity="0.4"/>
+
+              <!-- Happy Left Eye -->
+              <circle cx="92" cy="100" r="14" fill="#0C2A4A"/>
+              <circle cx="94" cy="101" r="10.5" fill="#0066E6"/>
+              <circle cx="94" cy="101" r="6.5" fill="#0C1F38"/>
+              <circle cx="88" cy="94" r="4.2" fill="#FFFFFF"/>
+              <circle cx="99" cy="105" r="2" fill="#FFFFFF"/>
+
+              <!-- Winking Right Eye -->
+              <path d="M119 101 Q130 91 141 101" stroke="#0C2A4A" stroke-width="5.2" stroke-linecap="round"/>
+
+              <!-- Cheerful Open Smile -->
+              <path d="M97 118 Q112 118 124 115 Q122 135 107 136 Q95 135 97 118 Z" fill="#63141B"/>
+              <path d="M101 129 Q110 123 118 129 Q114 136 107 136 Q102 135 101 129 Z" fill="#FF6B7B"/>
+
+              <!-- Dark Navy Pilot Cap -->
+              <path d="M56 76 Q70 28 118 32 Q164 36 164 80 Q135 66 112 67 Q84 68 56 76 Z" fill="url(#capNavy)"/>
+              <!-- Cap Visor / Brim -->
+              <path d="M54 76 Q106 54 162 82 Q156 90 144 86 Q106 67 66 84 Z" fill="#0A192D"/>
+              <!-- Cap Gold Emblem (Wings + Circle) -->
+              <path d="M98 46 L108 50 L122 46 L132 41 L126 51 L131 54 L118 53 L112 56 L104 52 L93 52 Z" fill="url(#goldEmblem)"/>
+              <circle cx="113" cy="50" r="4.5" fill="#FFD426" stroke="#8C5900" stroke-width="1"/>
+
+              <!-- Aviator Goggles perched on cap -->
+              <rect x="64" y="60" width="90" height="8" rx="4" fill="#6E4726"/>
+              <!-- Left Goggle -->
+              <ellipse cx="90" cy="64" rx="18" ry="11" transform="rotate(-8 90 64)" fill="#8C5D34" stroke="#E0A95B" stroke-width="2.5"/>
+              <ellipse cx="90" cy="64" rx="13" ry="7.5" transform="rotate(-8 90 64)" fill="url(#goggleGlass)"/>
+              <path d="M81 62 Q88 57 96 60" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+              <!-- Right Goggle -->
+              <ellipse cx="131" cy="64" rx="18" ry="11" transform="rotate(8 131 64)" fill="#8C5D34" stroke="#E0A95B" stroke-width="2.5"/>
+              <ellipse cx="131" cy="64" rx="13" ry="7.5" transform="rotate(8 131 64)" fill="url(#goggleGlass)"/>
+              <path d="M122 61 Q129 57 137 61" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+
+              <!-- Little Happy Paws resting on card -->
+              <ellipse cx="76" cy="160" rx="14" ry="8" fill="#FFFFFF" stroke="#B7D4F5" stroke-width="1.5"/>
+              <path d="M71 160 L71 165 M77 160 L77 166" stroke="#B7D4F5" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <!-- Greeting Text -->
+          <div class="w-[48%] text-right pb-7 pr-1 relative z-20">
+            <p id="greetingTime" class="font-display italic text-white/95 text-[16px] font-semibold drop-shadow-sm">Good Morning,</p>
+            <h1 class="font-display text-white text-[31px] leading-[1.05] font-bold drop-shadow-sm">
+              Jaseel! <span class="inline-block text-[26px] align-middle">✈️</span>
+            </h1>
+            <p class="font-display italic text-white/95 text-[14px] leading-snug mt-2 drop-shadow-sm">
+              Ready for your<br/>next adventure?
+            </p>
+            <!-- Curved Sunshine-Yellow Underline -->
+            <svg class="w-32 h-4 ml-auto mt-0.5" viewBox="0 0 140 16" fill="none">
+              <path d="M4 13 Q68 2 136 9" stroke="#FFD426" stroke-width="4.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- C. Track Your Flight Card (Overlapping Hero Sky) -->
+        <div class="fc-card fc-card-interactive p-4 relative z-20 -mt-3">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-[#0077FF] text-lg">✈️</span>
+              <h2 class="font-display font-bold text-[#0C2A4A] text-[16px] italic">Track Your Flight</h2>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs font-extrabold text-[#16A34A]">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#22C55E] live-dot"></span>
+              <span>Live</span>
+            </div>
+          </div>
+
+          <!-- Route Diagram -->
+          <div class="flex items-center justify-between px-1 mb-3.5">
+            <div class="text-left min-w-[60px]">
+              <div class="font-display font-bold text-[24px] leading-none text-[#0C2A4A]">DEL</div>
+              <div class="text-xs font-bold text-[#5A7696] mt-1">Delhi</div>
+            </div>
+
+            <!-- Curved Dashed Flight Path SVG -->
+            <div class="flex-1 px-2 relative">
+              <svg viewBox="0 0 160 44" class="w-full h-11 overflow-visible" fill="none">
+                <path d="M8 32 Q80 2 152 32" stroke="#3B9CFF" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+                <circle cx="8" cy="32" r="4.5" fill="#0077FF" stroke="#DBEAFE" stroke-width="2.5"/>
+                <circle cx="152" cy="32" r="4.5" fill="#0077FF" stroke="#DBEAFE" stroke-width="2.5"/>
+                <!-- Centered Plane on Arc -->
+                <g class="arc-plane" transform="translate(65, 2)">
+                  <path d="M29 12 L20 12 L13 2 L10 2 L14 12 L7 12 L4 8 L2 8 L4 14 L2 20 L4 20 L7 16 L14 16 L10 26 L13 26 L20 16 L29 16 C31 16 32 15 32 14 C32 13 31 12 29 12 Z" fill="#0077FF"/>
+                </g>
+              </svg>
+            </div>
+
+            <div class="text-right min-w-[60px]">
+              <div class="font-display font-bold text-[24px] leading-none text-[#0C2A4A]">BOM</div>
+              <div class="text-xs font-bold text-[#5A7696] mt-1">Mumbai</div>
+            </div>
+          </div>
+
+          <!-- Status Pill Bar -->
+          <button onclick="openFlightModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#E5F1FF] hover:bg-[#D8EBFF] transition-colors fc-btn-press">
+            <div class="flex items-center gap-2 text-[13px] font-extrabold">
+              <svg class="w-4 h-4 text-[#16A34A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2" stroke-linecap="round"/>
+              </svg>
+              <span id="flightStatusText" class="text-[#16A34A]">On Time</span>
+              <span class="text-[#94B4D8]">|</span>
+              <span id="flightCountdownText" class="text-[#0C2A4A]">Departs in 1h 45m</span>
+            </div>
+            <svg class="w-4 h-4 text-[#0C2A4A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- D. Gamification Cards (3-column grid) -->
+        <div class="grid grid-cols-3 gap-2.5 mt-3.5">
+          <!-- Card 1: Day Streak -->
+          <div class="fc-card tint-streak p-3 text-center flex flex-col items-center justify-between">
+            <span class="text-[28px] leading-none drop-shadow-sm">🔥</span>
+            <div class="mt-1.5">
+              <div id="streakValue" class="font-display font-bold text-[22px] leading-none text-[#0C2A4A]">7</div>
+              <div class="text-[11px] font-bold text-[#5A7696] mt-1">Day Streak</div>
+            </div>
+          </div>
+
+          <!-- Card 2: XP Points -->
+          <div class="fc-card tint-xp p-3 text-center flex flex-col items-center justify-between">
+            <span class="text-[28px] leading-none drop-shadow-sm">⭐</span>
+            <div class="mt-1.5">
+              <div id="xpValue" class="font-display font-bold text-[19px] leading-none text-[#0C2A4A]">450 XP</div>
+              <div class="text-[11px] font-bold text-[#5A7696] mt-1">Your Points</div>
+            </div>
+          </div>
+
+          <!-- Card 3: User Level + Progress Bar -->
+          <div class="fc-card tint-level p-3 text-center flex flex-col items-center justify-between">
+            <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none">
+              <rect x="4" y="18" width="6" height="10" rx="2.5" fill="#7C5CFC"/>
+              <rect x="13" y="11" width="6" height="17" rx="2.5" fill="#5D3FD3"/>
+              <rect x="22" y="5" width="6" height="23" rx="2.5" fill="#9D7FFF"/>
+            </svg>
+            <div class="mt-1 w-full">
+              <div id="levelValue" class="font-display font-bold text-[20px] leading-none text-[#0C2A4A]">Lv.2</div>
+              <div class="text-[9.5px] font-extrabold text-[#5A7696] mt-1 leading-tight truncate">Aviation Explorer</div>
+              <div class="w-full h-2 bg-white rounded-full overflow-hidden mt-1.5 border border-[#D8C7FF]">
+                <div id="levelProgressBar" class="h-full bg-gradient-to-r from-[#0077FF] to-[#3B9CFF] rounded-full xp-bar-fill" style="width: 75%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- E. Daily Missions Card -->
+        <div class="fc-card p-4 mt-3.5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🎯</span>
+              <h2 class="font-display font-bold text-[#0C2A4A] text-[16px]">Daily Missions</h2>
+            </div>
+            <button onclick="toggleAllMissions()" id="seeAllMissionsBtn" class="text-[12.5px] font-extrabold text-[#0077FF] hover:underline flex items-center gap-1 fc-btn-press">
+              <span>See All</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- Missions List Container (Featured 1 by default, expands on See All) -->
+          <div id="missionsContainer" class="space-y-2.5"></div>
+        </div>
+
+        <!-- F. Your Achievements Card -->
+        <div class="fc-card p-4 mt-3.5 mb-2">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🏆</span>
+              <h2 class="font-display font-bold text-[#0C2A4A] text-[16px]">Your Achievements</h2>
+            </div>
+            <button onclick="switchTab('rewards')" class="text-[12.5px] font-extrabold text-[#0077FF] hover:underline flex items-center gap-1 fc-btn-press">
+              <span>See All</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2" id="achievementsGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: EXPLORE ==================== -->
+      <section id="tab-explore" class="hidden tab-enter space-y-3.5 pt-2">
+        <div class="text-white px-1">
+          <h1 class="font-display font-bold text-[24px] leading-tight">Explore Aviation 🌍</h1>
+          <p class="text-white/90 text-sm font-semibold">Tap any airport hub to discover facts & earn XP.</p>
+        </div>
+
+        <div id="exploreList" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB 3: REWARDS ==================== -->
+      <section id="tab-rewards" class="hidden tab-enter space-y-3.5 pt-2">
+        <div class="text-white px-1">
+          <h1 class="font-display font-bold text-[24px] leading-tight">Rewards & Badges 🏆</h1>
+          <p class="text-white/90 text-sm font-semibold">Track your streak, XP level & collectible aviation badges.</p>
+        </div>
+
+        <!-- Level Summary Card -->
+        <div class="fc-card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <p class="text-xs font-extrabold text-[#5A7696] uppercase tracking-wide">Current Rank</p>
+              <h2 id="rewardsRankTitle" class="font-display font-bold text-xl text-[#0C2A4A]">Lv.2 Aviation Explorer</h2>
+            </div>
+            <div class="px-3 py-1.5 rounded-full bg-[#FFF4CC] border border-[#FFE07A] font-display font-bold text-sm text-[#9A6700]">
+              ⭐ <span id="rewardsXpTotal">450 XP</span>
+            </div>
+          </div>
+          <div class="w-full h-3 bg-[#E9F2FF] rounded-full overflow-hidden border border-[#CFE4FF]">
+            <div id="rewardsProgressBar" class="h-full bg-gradient-to-r from-[#0077FF] via-[#2DA1FF] to-[#FFD426] rounded-full xp-bar-fill" style="width: 75%;"></div>
+          </div>
+          <p id="rewardsNextLevelText" class="text-xs font-bold text-[#5A7696] mt-2">50 XP to reach Level 3 — Sky Navigator!</p>
+        </div>
+
+        <!-- 7-Day Streak Strip -->
+        <div class="fc-card p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-[#0C2A4A] text-[15px]">🔥 7-Day Streak</h3>
+            <span class="text-xs font-extrabold text-[#E07A00]">Active!</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 text-center">
+            <div class="py-2 rounded-xl bg-[#FFF3CC] border border-[#FFD86B] text-[11px] font-extrabold text-[#0C2A4A]">M<div class="mt-1">🔥</div></div>
+            <div class="py-2 rounded-xl bg-[#FFF3CC] border border-[#FFD86B] text-[11px] font-extrabold text-[#0C2A4A]">T<div class="mt-1">🔥</div></div>
+            <div class="py-2 rounded-xl bg-[#FFF3CC] border border-[#FFD86B] text-[11px] font-extrabold text-[#0C2A4A]">W<div class="mt-1">🔥</div></div>
+            <div class="py-2 rounded-xl bg-[#FFF3CC] border border-[#FFD86B] text-[11px] font-extrabold text-[#0C2A4A]">T<div class="mt-1">🔥</div></div>
+            <div class="py-2 rounded-xl bg-[#FFF3CC] border border-[#FFD86B] text-[11px] font-extrabold text-[#0C2A4A]">F<div class="mt-1">🔥</div></div>
+            <div class="py-2 rounded-xl bg-[#FFF3CC] border border-[#FFD86B] text-[11px] font-extrabold text-[#0C2A4A]">S<div class="mt-1">🔥</div></div>
+            <div class="py-2 rounded-xl bg-[#0077FF] text-white text-[11px] font-extrabold shadow-sm">S<div class="mt-1">⭐</div></div>
+          </div>
+        </div>
+
+        <!-- Full Badges Grid -->
+        <div class="fc-card p-4">
+          <h3 class="font-display font-bold text-[#0C2A4A] text-[15px] mb-3">Collectible Badges</h3>
+          <div id="rewardsBadgesGrid" class="grid grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: PROFILE ==================== -->
+      <section id="tab-profile" class="hidden tab-enter space-y-3.5 pt-2">
+        <div class="fc-card p-5 text-center">
+          <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-[#0077FF] to-[#3B9CFF] border-4 border-[#DCEEFF] shadow-md flex items-center justify-center text-white font-display font-bold text-3xl">
+            J
+          </div>
+          <h2 class="font-display font-bold text-[22px] text-[#0C2A4A] mt-3">Jaseel</h2>
+          <p class="text-xs font-bold text-[#5A7696]">Flight Circle Explorer • Kochi, India</p>
+          <div class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-[#E8F9EE] border border-[#BDECCF] text-[#15803D] text-xs font-extrabold">
+            <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
+            Supabase & Live API Ready
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-[#E6F0FA]">
+            <div>
+              <div id="profileFlights" class="font-display font-bold text-lg text-[#0C2A4A]">12</div>
+              <div class="text-[11px] font-bold text-[#5A7696]">Flights</div>
+            </div>
+            <div>
+              <div id="profileXp" class="font-display font-bold text-lg text-[#0077FF]">450</div>
+              <div class="text-[11px] font-bold text-[#5A7696]">Total XP</div>
+            </div>
+            <div>
+              <div class="font-display font-bold text-lg text-[#E07A00]">7🔥</div>
+              <div class="text-[11px] font-bold text-[#5A7696]">Streak</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fc-card p-4 space-y-3">
+          <h3 class="font-display font-bold text-[#0C2A4A] text-[15px]">Preferences</h3>
+          <label class="flex items-center justify-between cursor-pointer py-1">
+            <span class="text-sm font-bold text-[#0C2A4A]">Live Flight Alerts</span>
+            <input type="checkbox" checked onchange="showToast('🔔', this.checked ? 'Flight alerts enabled' : 'Flight alerts paused')" class="w-5 h-5 accent-[#0077FF] rounded" />
+          </label>
+          <label class="flex items-center justify-between cursor-pointer py-1">
+            <span class="text-sm font-bold text-[#0C2A4A]">Daily Mission Reminders</span>
+            <input type="checkbox" checked onchange="showToast('🎯', this.checked ? 'Mission reminders on' : 'Mission reminders off')" class="w-5 h-5 accent-[#0077FF] rounded" />
+          </label>
+          <button onclick="showToast('🔗', 'Connected to /api/flights & Aviationstack')" class="w-full py-2.5 rounded-2xl bg-[#EEF6FF] hover:bg-[#DFEEFF] text-[#0077FF] font-extrabold text-sm fc-btn-press">
+            Test Live API Connection
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- G. Floating Bottom Navigation Bar -->
+    <div class="bottom-nav-wrap">
+      <nav class="bottom-nav px-3 py-2 flex items-center justify-around">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn relative flex flex-col items-center gap-0.5 px-4 py-1 text-[#0077FF] fc-btn-press">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3.1L2.6 10.7a1 1 0 00.6 1.8H5v7a1.5 1.5 0 001.5 1.5H10v-5.5h4V21h3.5A1.5 1.5 0 0019 19.5v-7h1.8a1 1 0 00.6-1.8L12 3.1z"/>
+          </svg>
+          <span class="text-[11px] font-extrabold">Home</span>
+          <span class="nav-indicator absolute -bottom-1 w-9 h-1 rounded-full bg-[#0077FF]"></span>
+        </button>
+
+        <button onclick="switchTab('explore')" data-tab="explore" class="nav-btn relative flex flex-col items-center gap-0.5 px-4 py-1 text-[#5A7696] fc-btn-press">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20l-4-4"/>
+          </svg>
+          <span class="text-[11px] font-bold">Explore</span>
+          <span class="nav-indicator absolute -bottom-1 w-0 h-1 rounded-full bg-[#0077FF]"></span>
+        </button>
+
+        <button onclick="switchTab('rewards')" data-tab="rewards" class="nav-btn relative flex flex-col items-center gap-0.5 px-4 py-1 text-[#5A7696] fc-btn-press">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18 4h-2V3a1 1 0 00-1-1H9a1 1 0 00-1 1v1H6a2 2 0 00-2 2v1a4 4 0 003.4 3.95A5.01 5.01 0 0011 14.9V18H8a1 1 0 000 2h8a1 1 0 000-2h-3v-3.1a5.01 5.01 0 003.6-3.95A4 4 0 0020 7V6a2 2 0 00-2-2zM6 7V6h2v2.8A2 2 0 016 7zm12 0a2 2 0 01-2 1.8V6h2v1z"/>
+          </svg>
+          <span class="text-[11px] font-bold">Rewards</span>
+          <span class="nav-indicator absolute -bottom-1 w-0 h-1 rounded-full bg-[#0077FF]"></span>
+        </button>
+
+        <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn relative flex flex-col items-center gap-0.5 px-4 py-1 text-[#5A7696] fc-btn-press">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="8" r="4.2"/>
+            <path d="M4.5 19.5c0-3.3 3.4-5.5 7.5-5.5s7.5 2.2 7.5 5.5a1 1 0 01-1 1h-13a1 1 0 01-1-1z"/>
+          </svg>
+          <span class="text-[11px] font-bold">Profile</span>
+          <span class="nav-indicator absolute -bottom-1 w-0 h-1 rounded-full bg-[#0077FF]"></span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FLIGHT DETAILS ==================== -->
+  <div id="flightModal" class="hidden fixed inset-0 z-50 bg-[#0C2A4A]/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeFlightModal()">
+    <div class="w-full sm:max-w-[410px] bg-white rounded-t-[30px] sm:rounded-[30px] p-5 shadow-2xl modal-slide">
+      <div class="w-12 h-1.5 bg-[#DCE7F5] rounded-full mx-auto mb-4 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <span class="text-xs font-extrabold text-[#0077FF] uppercase tracking-wider">IndiGo • 6E 5042</span>
+          <h3 class="font-display font-bold text-xl text-[#0C2A4A]">DEL → BOM Flight Details</h3>
+        </div>
+        <button onclick="closeFlightModal()" class="w-9 h-9 rounded-full bg-[#EEF5FC] text-[#5A7696] font-bold flex items-center justify-center fc-btn-press">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 my-3">
+        <div class="p-3 rounded-2xl bg-[#F4F9FF] border border-[#E0EEFF]">
+          <div class="text-[11px] font-bold text-[#5A7696]">Departure</div>
+          <div class="font-display font-bold text-lg text-[#0C2A4A]">13:15 IST</div>
+          <div class="text-xs font-bold text-[#5A7696]">Terminal 3 • Gate A4</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-[#F4F9FF] border border-[#E0EEFF]">
+          <div class="text-[11px] font-bold text-[#5A7696]">Arrival</div>
+          <div class="font-display font-bold text-lg text-[#0C2A4A]">15:30 IST</div>
+          <div class="text-xs font-bold text-[#5A7696]">Terminal 2 • Gate 42</div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-[#FFF9E6] border border-[#FFE6A3] text-xs font-semibold text-[#6B4E00] mb-4">
+        🔌 Production sync: connects directly to <strong>/api/flights</strong> powered by <strong>Aviationstack</strong> & Supabase Realtime.
+      </div>
+
+      <button id="refreshFlightBtn" onclick="simulateLiveRefresh()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#0077FF] to-[#2DA1FF] text-white font-display font-bold text-[15px] shadow-md fc-btn-press flex items-center justify-center gap-2">
+        <span>🔄</span>
+        <span>Refresh Live Status</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INTERACTIVE MISSION ==================== -->
+  <div id="missionModal" class="hidden fixed inset-0 z-50 bg-[#0C2A4A]/45 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeMissionModal()">
+    <div id="missionModalBody" class="w-full max-w-[390px] bg-white rounded-[28px] p-5 shadow-2xl modal-slide"></div>
+  </div>
+
+  <!-- ==================== MODAL: BADGE DETAIL ==================== -->
+  <div id="badgeModal" class="hidden fixed inset-0 z-50 bg-[#0C2A4A]/45 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeBadgeModal()">
+    <div id="badgeModalBody" class="w-full max-w-[340px] bg-white rounded-[28px] p-5 shadow-2xl modal-slide text-center"></div>
+  </div>
+
+  <script>
+    // ---------- App State ----------
+    const state = {
+      xp: 450,
+      streak: 7,
+      showAllMissions: false,
+      activeTab: 'home',
+      missions: [
+        {
+          id: 'airport',
+          title: 'Explore an airport',
+          subtitle: 'Learn about any airport',
+          xp: 50,
+          completed: false,
+          iconBg: 'from-[#18A0FB] to-[#2ED573]',
+          emoji: '🌍',
+          type: 'info',
+          factTitle: 'Chhatrapati Shivaji Maharaj Intl (BOM)',
+          factBody: 'Mumbai Airport handles over 950 flights daily on two intersecting runways and features the iconic Jaya He GVK New Museum with 7,000+ artworks!'
+        },
+        {
+          id: 'aircraft',
+          title: 'Discover an aircraft',
+          subtitle: 'Meet the Airbus A320neo',
+          xp: 40,
+          completed: false,
+          iconBg: 'from-[#3B9CFF] to-[#0057D8]',
+          emoji: '🛩️',
+          type: 'info',
+          factTitle: 'Airbus A320neo',
+          factBody: 'Its curved wingtip "Sharklets" cut fuel burn and CO₂ emissions by up to 20%, making it one of the most popular narrow-body jets flying across India.'
+        },
+        {
+          id: 'quiz',
+          title: 'Aviation Quiz',
+          subtitle: 'Answer 1 quick question',
+          xp: 60,
+          completed: false,
+          iconBg: 'from-[#FFB703] to-[#FB8500]',
+          emoji: '🧠',
+          type: 'quiz',
+          question: 'Which airport uses the IATA code "COK"?',
+          options: ['Coimbatore', 'Cochin (Kochi)', 'Kolkata', 'Colombo'],
+          answerIndex: 1
+        },
+        {
+          id: 'funfact',
+          title: 'Learn a fun fact',
+          subtitle: 'Quick pilot trivia',
+          xp: 30,
+          completed: false,
+          iconBg: 'from-[#8E5CFF] to-[#5D3FD3]',
+          emoji: '💡',
+          type: 'info',
+          factTitle: 'Why are airplane windows rounded?',
+          factBody: 'Sharp square corners concentrate air pressure stress during high-altitude flight. Rounded corners distribute stress evenly and keep cabins safe!'
+        }
+      ],
+      badges: [
+        {
+          id: 'first-flight',
+          name: 'First Flight',
+          unlocked: true,
+          color: 'blue',
+          desc: 'Tracked your very first live flight on Flight Circle.'
+        },
+        {
+          id: 'explorer',
+          name: 'Aviation Explorer',
+          unlocked: true,
+          color: 'green',
+          desc: 'Reached Level 2 and explored your first aviation hub.'
+        },
+        {
+          id: 'collector',
+          name: 'Airport Collector',
+          unlocked: true,
+          color: 'purple',
+          desc: 'Discovered 3+ major airports across your flight routes.'
+        },
+        {
+          id: 'expert',
+          name: 'Flight Expert',
+          unlocked: false,
+          color: 'gold',
+          desc: 'Complete all 4 Daily Missions to unlock this golden winged badge!'
+        }
+      ],
+      airports: [
+        { code: 'DEL', city: 'Delhi', name: 'Indira Gandhi International', fact: 'Home to 4 runways and India’s busiest passenger hub.', tag: 'Hub' },
+        { code: 'BOM', city: 'Mumbai', name: 'Chhatrapati Shivaji Maharaj Intl', fact: 'Famous for its dramatic curved Terminal 2 roof inspired by peacock feathers.', tag: 'Live Route' },
+        { code: 'COK', city: 'Kochi', name: 'Cochin International Airport', fact: 'The world’s first airport powered 100% by solar energy!', tag: 'Eco Star' },
+        { code: 'BLR', city: 'Bengaluru', name: 'Kempegowda International', fact: 'Features Terminal 2 built as a lush "Terminal in a Garden".', tag: 'Garden' },
+        { code: 'DXB', city: 'Dubai', name: 'Dubai International Airport', fact: 'World’s busiest airport for international passenger traffic.', tag: 'Global' }
+      ]
+    };
+
+    // ---------- Helpers ----------
+    function getLevelInfo(xp) {
+      // Level 2 starts at 300, Level 3 at 500, Level 4 at 750
+      if (xp < 500) {
+        return { level: 2, title: 'Aviation Explorer', pct: Math.min(100, Math.round(((xp - 300) / 200) * 100)), remaining: 500 - xp, next: 'Lv.3 Sky Navigator' };
+      }
+      if (xp < 750) {
+        return { level: 3, title: 'Sky Navigator', pct: Math.min(100, Math.round(((xp - 500) / 250) * 100)), remaining: 750 - xp, next: 'Lv.4 Captain' };
+      }
+      return { level: 4, title: 'Flight Captain', pct: 100, remaining: 0, next: 'Max Rank!' };
+    }
+
+    function setGreetingByTime() {
+      const hr = new Date().getHours();
+      const el = document.getElementById('greetingTime');
+      if (hr < 12) el.textContent = 'Good Morning,';
+      else if (hr < 17) el.textContent = 'Good Afternoon,';
+      else el.textContent = 'Good Evening,';
+    }
+
+    function showToast(icon, msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function fireConfetti() {
+      const colors = ['#FFD426', '#0077FF', '#22C55E', '#FF6B7B', '#A855F7', '#FFFFFF'];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      for (let i = 0; i < 28; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = `${cx}px`;
+        el.style.top = `${cy}px`;
+        el.style.backgroundColor = colors[i % colors.length];
+        const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.4;
+        const dist = 80 + Math.random() * 140;
+        el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--ty', `${Math.sin(angle) * dist - 40}px`);
+        el.style.setProperty('--rot', `${Math.random() * 540 - 270}deg`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1000);
+      }
+    }
+
+    // ---------- SVG Badge Factory ----------
+    function renderBadgeSvg(color, unlocked) {
+      const opacity = unlocked ? '1' : '0.55';
+      if (color === 'blue') {
+        return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto" style="opacity:${opacity}">
+          <polygon points="40,4 72,22 72,58 40,76 8,58 8,22" fill="#2196F3" stroke="#90CAF9" stroke-width="4"/>
+          <polygon points="40,11 65,25 65,55 40,69 15,55 15,25" fill="#1565C0"/>
+          <path d="M56 26 L24 41 L34 45 L36 55 L42 47 L50 50 Z" fill="#FFFFFF"/>
+        </svg>`;
+      }
+      if (color === 'green') {
+        return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto" style="opacity:${opacity}">
+          <polygon points="40,4 72,22 72,58 40,76 8,58 8,22" fill="#64B900" stroke="#C5E86C" stroke-width="4"/>
+          <polygon points="40,11 65,25 65,55 40,69 15,55 15,25" fill="#3D8B00"/>
+          <circle cx="40" cy="40" r="16" fill="#29B6F6" stroke="#1E88E5" stroke-width="2"/>
+          <path d="M32 30 Q39 34 36 42 Q30 45 28 38 Z M44 36 Q51 37 50 46 Q43 50 41 44 Z" fill="#66BB6A"/>
+        </svg>`;
+      }
+      if (color === 'purple') {
+        return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto" style="opacity:${opacity}">
+          <polygon points="40,4 72,22 72,58 40,76 8,58 8,22" fill="#9575CD" stroke="#D1C4E9" stroke-width="4"/>
+          <polygon points="40,11 65,25 65,55 40,69 15,55 15,25" fill="#673AB7"/>
+          <rect x="35" y="34" width="10" height="22" rx="2" fill="#FFFFFF"/>
+          <path d="M27 25 L53 25 L49 35 L31 35 Z" fill="#FFFFFF"/>
+          <rect x="31" y="28" width="18" height="4" rx="1" fill="#5E35B1"/>
+          <rect x="39" y="18" width="2" height="7" fill="#FFD426"/>
+        </svg>`;
+      }
+      // Gold winged star
+      return `<svg viewBox="0 0 96 80" class="w-16 h-14 mx-auto" style="opacity:${opacity}">
+        <path d="M12 24 L36 34 L36 46 L16 48 Q8 42 12 24 Z" fill="#FFC800" stroke="#9A6700" stroke-width="2"/>
+        <path d="M84 24 L60 34 L60 46 L80 48 Q88 42 84 24 Z" fill="#FFC800" stroke="#9A6700" stroke-width="2"/>
+        <polygon points="48,10 71,24 71,56 48,70 25,56 25,24" fill="#1C3144" stroke="#FFD426" stroke-width="4"/>
+        <polygon points="48,22 53,34 66,35 56,43 59,56 48,49 37,56 40,43 30,35 43,34" fill="#FFD426"/>
+      </svg>`;
+    }
+
+    // ---------- Render Functions ----------
+    function renderStats() {
+      const info = getLevelInfo(state.xp);
+      document.getElementById('xpValue').textContent = `${state.xp} XP`;
+      document.getElementById('streakValue').textContent = state.streak;
+      document.getElementById('levelValue').textContent = `Lv.${info.level}`;
+      document.getElementById('levelProgressBar').style.width = `${info.pct}%`;
+      document.getElementById('notifXpNeed').textContent = info.remaining;
+
+      // Rewards tab sync
+      document.getElementById('rewardsRankTitle').textContent = `Lv.${info.level} ${info.title}`;
+      document.getElementById('rewardsXpTotal').textContent = `${state.xp} XP`;
+      document.getElementById('rewardsProgressBar').style.width = `${info.pct}%`;
+      document.getElementById('rewardsNextLevelText').textContent =
+        info.remaining > 0 ? `${info.remaining} XP to reach ${info.next}!` : 'You reached the top rank! ✈️';
+
+      // Profile tab sync
+      document.getElementById('profileXp').textContent = state.xp;
+    }
+
+    function renderMissions() {
+      const container = document.getElementById('missionsContainer');
+      const list = state.showAllMissions ? state.missions : [state.missions[0]];
+      document.getElementById('seeAllMissionsBtn').innerHTML = state.showAllMissions
+        ? '<span>Show Less</span><span>↑</span>'
+        : '<span>See All</span><span>→</span>';
+
+      container.innerHTML = list.map(m => `
+        <button onclick="openMissionModal('${m.id}')" class="w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-[#F4F9FF] hover:bg-[#E7F3FF] border border-[#E0EEFF] transition-all text-left fc-btn-press ${m.completed ? 'opacity-75' : ''}">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-br ${m.iconBg} flex items-center justify-center text-2xl shadow-sm shrink-0">
+              ${m.emoji}
+            </div>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-[14.5px] text-[#0C2A4A] truncate ${m.completed ? 'line-through decoration-[#22C55E]' : ''}">${m.title}</div>
+              <div class="text-[12px] font-semibold text-[#5A7696] truncate">${m.subtitle}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[12.5px] font-extrabold text-[#D99100] flex items-center gap-0.5">
+              <span>⭐</span>+${m.xp} XP
+            </span>
+            <div class="w-9 h-9 rounded-full ${m.completed ? 'bg-[#22C55E]' : 'bg-[#0077FF]'} text-white flex items-center justify-center shadow-sm">
+              ${m.completed
+                ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>'
+                : '<svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'
+              }
+            </div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function renderBadges() {
+      const grid = document.getElementById('achievementsGrid');
+      grid.innerHTML = state.badges.map(b => `
+        <button onclick="openBadgeModal('${b.id}')" class="flex flex-col items-center text-center fc-btn-press group">
+          <div class="relative transform group-hover:-translate-y-1 transition-transform">
+            ${renderBadgeSvg(b.color, b.unlocked)}
+            ${!b.unlocked ? '<span class="absolute -bottom-0.5 right-0 text-xs bg-white rounded-full px-1 shadow">🔒</span>' : ''}
+          </div>
+          <span class="text-[10.5px] font-extrabold text-[#0C2A4A] leading-tight mt-1">${b.name}</span>
+        </button>
+      `).join('');
+
+      const rGrid = document.getElementById('rewardsBadgesGrid');
+      rGrid.innerHTML = state.badges.map(b => `
+        <button onclick="openBadgeModal('${b.id}')" class="p-3 rounded-2xl bg-[#F4F9FF] border border-[#DCEEFF] text-center fc-btn-press">
+          ${renderBadgeSvg(b.color, b.unlocked)}
+          <div class="font-display font-bold text-sm text-[#0C2A4A] mt-1">${b.name}</div>
+          <div class="text-[10.5px] font-bold mt-0.5 ${b.unlocked ? 'text-[#16A34A]' : 'text-[#5A7696]'}">
+            ${b.unlocked ? '✓ Unlocked' : '🔒 Locked'}
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function renderExplore() {
+      const list = document.getElementById('exploreList');
+      list.innerHTML = state.airports.map(a => `
+        <div class="fc-card fc-card-interactive p-4 flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-bold text-xl text-[#0077FF]">${a.code}</span>
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-[#E8F3FF] text-[#0077FF]">${a.tag}</span>
+            </div>
+            <h3 class="font-display font-bold text-[15px] text-[#0C2A4A] mt-0.5">${a.name}</h3>
+            <p class="text-xs font-semibold text-[#5A7696] mt-1">${a.fact}</p>
+          </div>
+          <button onclick="showToast('✈️', 'Saved ${a.code} (${a.city}) to your radar!')" class="w-10 h-10 rounded-full bg-[#0077FF] text-white shrink-0 flex items-center justify-center fc-btn-press shadow-sm">
+            →
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // ---------- Interactions ----------
+    function toggleAllMissions() {
+      state.showAllMissions = !state.showAllMissions;
+      renderMissions();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['home', 'explore', 'rewards', 'profile'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('text-[#0077FF]', isActive);
+        btn.classList.toggle('text-[#5A7696]', !isActive);
+        btn.querySelector('span:not(.nav-indicator)').classList.toggle('font-extrabold', isActive);
+        btn.querySelector('.nav-indicator').style.width = isActive ? '34px' : '0px';
+      });
+      document.getElementById('notifPopover').classList.add('hidden');
+      document.getElementById('appShell').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleNotifPopover() {
+      document.getElementById('notifPopover').classList.toggle('hidden');
+    }
+
+    function markAllNotifsRead() {
+      document.getElementById('notifDot').classList.add('hidden');
+      document.getElementById('notifPopover').classList.add('hidden');
+      showToast('✅', 'All notifications marked read');
+    }
+
+    function openFlightModal() {
+      document.getElementById('flightModal').classList.remove('hidden');
+    }
+
+    function closeFlightModal() {
+      document.getElementById('flightModal').classList.add('hidden');
+    }
+
+    function simulateLiveRefresh() {
+      const btn = document.getElementById('refreshFlightBtn');
+      btn.innerHTML = '<span class="animate-spin inline-block">⏳</span><span>Checking live feed...</span>';
+      setTimeout(() => {
+        btn.innerHTML = '<span>🔄</span><span>Refresh Live Status</span>';
+        document.getElementById('flightStatusText').textContent = 'On Time';
+        document.getElementById('flightCountdownText').textContent = 'Departs in 1h 44m';
+        showToast('🟢', 'Flight status refreshed — On Time!');
+      }, 850);
+    }
+
+    function openMissionModal(id) {
+      const m = state.missions.find(x => x.id === id);
+      if (!m) return;
+      const body = document.getElementById('missionModalBody');
+
+      if (m.completed) {
+        body.innerHTML = `
+          <div class="text-center">
+            <div class="text-5xl mb-2">🎉</div>
+            <h3 class="font-display font-bold text-xl text-[#0C2A4A]">Mission Completed!</h3>
+            <p class="text-sm font-semibold text-[#5A7696] mt-1">You already earned <strong>+${m.xp} XP</strong> for "${m.title}".</p>
+            <button onclick="closeMissionModal()" class="mt-4 w-full py-2.5 rounded-2xl bg-[#0077FF] text-white font-display font-bold fc-btn-press">Awesome!</button>
+          </div>
+        `;
+      } else if (m.type === 'quiz') {
+        body.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-[#D99100] bg-[#FFF4CC] px-2.5 py-1 rounded-full">⭐ +${m.xp} XP</span>
+            <button onclick="closeMissionModal()" class="text-[#5A7696] font-bold">✕</button>
+          </div>
+          <h3 class="font-display font-bold text-lg text-[#0C2A4A] mt-1">${m.question}</h3>
+          <div class="space-y-2 mt-3.5">
+            ${m.options.map((opt, idx) => `
+              <button onclick="answerQuiz('${m.id}', ${idx})" class="w-full p-3 rounded-2xl bg-[#F4F9FF] hover:bg-[#E1F0FF] border border-[#D4E7FF] text-left text-sm font-bold text-[#0C2A4A] fc-btn-press">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-[#D99100] bg-[#FFF4CC] px-2.5 py-1 rounded-full">⭐ +${m.xp} XP</span>
+            <button onclick="closeMissionModal()" class="text-[#5A7696] font-bold">✕</button>
+          </div>
+          <div class="text-4xl my-2 text-center">${m.emoji}</div>
+          <h3 class="font-display font-bold text-lg text-[#0C2A4A] text-center">${m.factTitle}</h3>
+          <p class="text-sm font-semibold text-[#5A7696] text-center mt-2 leading-relaxed">${m.factBody}</p>
+          <button onclick="completeMission('${m.id}')" class="mt-4 w-full py-3 rounded-2xl bg-gradient-to-r from-[#0077FF] to-[#2DA1FF] text-white font-display font-bold shadow-md fc-btn-press">
+            Got it! Claim +${m.xp} XP
+          </button>
+        `;
+      }
+
+      document.getElementById('missionModal').classList.remove('hidden');
+    }
+
+    function answerQuiz(id, idx) {
+      const m = state.missions.find(x => x.id === id);
+      if (idx === m.answerIndex) {
+        completeMission(id);
+      } else {
+        showToast('💡', 'Not quite! Hint: Kerala’s solar airport.');
+      }
+    }
+
+    function completeMission(id) {
+      const m = state.missions.find(x => x.id === id);
+      if (!m || m.completed) return;
+      const prevLv = getLevelInfo(state.xp).level;
+      m.completed = true;
+      state.xp += m.xp;
+      const newLv = getLevelInfo(state.xp).level;
+
+      // Unlock Flight Expert if all missions done
+      if (state.missions.every(x => x.completed)) {
+        const exp = state.badges.find(b => b.id === 'expert');
+        if (exp) exp.unlocked = true;
+      }
+
+      closeMissionModal();
+      renderStats();
+      renderMissions();
+      renderBadges();
+      fireConfetti();
+
+      if (newLv > prevLv) {
+        showToast('🚀', `LEVEL UP! Welcome to Lv.${newLv}! (+${m.xp} XP)`);
+      } else {
+        showToast('⭐', `Mission complete! Earned +${m.xp} XP`);
+      }
+    }
+
+    function closeMissionModal() {
+      document.getElementById('missionModal').classList.add('hidden');
+    }
+
+    function openBadgeModal(id) {
+      const b = state.badges.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('badgeModalBody').innerHTML = `
+        <div class="mb-2">${renderBadgeSvg(b.color, b.unlocked)}</div>
+        <div class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-2 ${b.unlocked ? 'bg-[#E8F9EE] text-[#15803D]' : 'bg-[#F1F5F9] text-[#5A7696]'}">
+          ${b.unlocked ? '✓ Unlocked Badge' : '🔒 Locked Badge'}
+        </div>
+        <h3 class="font-display font-bold text-xl text-[#0C2A4A]">${b.name}</h3>
+        <p class="text-sm font-semibold text-[#5A7696] mt-1.5">${b.desc}</p>
+        <button onclick="closeBadgeModal()" class="mt-4 w-full py-2.5 rounded-2xl bg-[#0077FF] text-white font-display font-bold fc-btn-press">Close</button>
+      `;
+      document.getElementById('badgeModal').classList.remove('hidden');
+    }
+
+    function closeBadgeModal() {
+      document.getElementById('badgeModal').classList.add('hidden');
+    }
+
+    // Close notifications popover when clicking outside
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('notifPopover');
+      const btn = document.getElementById('notifBtn');
+      if (!pop.classList.contains('hidden') && !pop.contains(e.target) && !btn.contains(e.target)) {
+        pop.classList.add('hidden');
+      }
+    });
+
+    // ---------- Init ----------
+    setGreetingByTime();
+    renderStats();
+    renderMissions();
+    renderBadges();
+    renderExplore();
+  </script>
+</body>
+</html>
